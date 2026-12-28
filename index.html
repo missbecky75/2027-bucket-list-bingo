@@ -79,7 +79,7 @@ const categoryNames=categories.map(c=>c.name);
 function splitAnswerIntoGoals(raw){
   const text=(raw||'').trim(); if(!text) return [];
   // New lines, semicolons, and bullet separators are explicit list boundaries.
-  let parts=text.split(/\\n+|[;•]+/).map(x=>x.trim()).filter(Boolean);
+  let parts=text.split(/[\r\n]+|[;•]+/).map(x=>x.trim()).filter(Boolean);
   // Also split short comma-separated lists (e.g. "Mom, Jeff's mom"),
   // but keep commas inside longer sentences intact.
   const expanded=[];
@@ -97,7 +97,7 @@ function renderGoals(){const root=$('goalList');root.innerHTML='';goals.forEach(
 $('buildGoals').onclick=()=>{goals=collectGoals();stage('goalStage');renderGoals()};$('backAnswers').onclick=()=>stage('answerStage');$('addGoal').onclick=()=>{goals.push({text:'',category:'Personal Growth',difficulty:'M',chosen:true});renderGoals();$('goalList').lastElementChild.scrollIntoView({behavior:'smooth',block:'center'})};$('toBingo').onclick=()=>{goals=goals.filter(g=>g.text.trim());stage('bingoStage');renderBingoChoices()};
 function renderBingoChoices(){const root=$('bingoChoices');root.innerHTML='';goals.forEach((g,i)=>{const row=document.createElement('label');row.className='choice';const cb=document.createElement('input');cb.type='checkbox';cb.checked=g.chosen!==false;cb.onchange=()=>{g.chosen=cb.checked;countChosen()};const txt=document.createElement('span');txt.textContent=g.text||'(Untitled goal)';row.append(cb,txt);root.append(row)});countChosen()}
 function countChosen(){const n=goals.filter(g=>g.chosen!==false).length;$('chosenCount').textContent=`${n} of 25 goals selected`; $('makeCard').disabled=n>25||n===0}
-$('backGoals').onclick=()=>{stage('goalStage');renderGoals()};$('backPick').onclick=()=>{stage('bingoStage');renderBingoChoices()};$('makeCard').onclick=()=>{const picked=goals.filter(g=>g.chosen!==false).slice(0,25);const root=$('bingoCard');root.innerHTML='';for(let i=0;i<25;i++){const cell=document.createElement('div');cell.className='bingoCell'+(picked[i]?'':' blank');if(picked[i]){const span=document.createElement('span');span.textContent=picked[i].text;cell.append(span)}root.append(cell)}stage('cardStage')};$('printCard').addEventListener('click',function(){window.focus();window.print();});
+$('backGoals').onclick=()=>{stage('goalStage');renderGoals()};$('backPick').onclick=()=>{stage('bingoStage');renderBingoChoices()};$('makeCard').onclick=()=>{const picked=goals.filter(g=>g.chosen!==false).slice(0,25);const root=$('bingoCard');root.innerHTML='';for(let i=0;i<25;i++){const cell=document.createElement('div');cell.className='bingoCell'+(picked[i]?'':' blank');if(picked[i]){const span=document.createElement('span');span.textContent=picked[i].text;cell.append(span)}root.append(cell)}stage('cardStage')};$('printCard').addEventListener('click',function(event){event.preventDefault();window.print();});
 $('editAgain').onclick=()=>{show('flow');page=flow.length-1;render()};$('restart').onclick=()=>{page=0;answers={};selected={};goals=[];makeFlow();show('flow');render()};
 // Ensure the start control is keyboard- and touch-activatable in mobile browsers.
 $('start').setAttribute('aria-label','Start the 2027 Bucket List questionnaire');
